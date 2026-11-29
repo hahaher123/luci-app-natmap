@@ -23,6 +23,7 @@
 #     → 本脚本重新等待就绪 → natmap 重新打洞，链路与改造前一致。
 
 . /lib/functions/network.sh 2>/dev/null
+. /usr/share/natmap/common.sh
 
 LOG_FILE=/var/log/natmap/natmap.log
 
@@ -31,10 +32,6 @@ mkdir -p /var/run/natmap /var/log/natmap 2>/dev/null
 # 收到 procd 的停止信号立即退出：sleep 放后台 + wait，
 # 否则 bash 要等 sleep 结束才处理信号，停止动作最多被拖慢一个轮询周期
 trap 'exit 143' TERM INT
-
-log() {
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME:-natmap} - $*" >>"${LOG_FILE}" 2>/dev/null
-}
 
 # 解析 WAN 逻辑接口对应的网络设备名（成功则输出设备名）
 resolve_device() {

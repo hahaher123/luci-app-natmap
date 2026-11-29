@@ -1,5 +1,7 @@
 #!/bin/bash
 
+. /usr/share/natmap/common.sh
+
 text="$1"
 chat_id="${NOTIFY_TELEGRAM_BOT_CHAT_ID}"
 token="${NOTIFY_TELEGRAM_BOT_TOKEN}"
@@ -17,8 +19,7 @@ case "$sleep_time" in
 esac
 
 log() {
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME} - ${NOTIFY_MODE} $*" >>/var/log/natmap/natmap.log
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME} - ${NOTIFY_MODE} $*"
+	natmap_log "$NOTIFY_MODE $*"
 }
 
 function curl_proxy() {

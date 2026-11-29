@@ -1,6 +1,8 @@
 #!/bin/bash
 # ikuai_version=3.7.6
 
+. /usr/share/natmap/common.sh
+
 # natmap
 outter_ip=$1
 outter_port=$2
@@ -15,7 +17,7 @@ retry_count=0
 mapping_lan_port=""
 # 如果$FORWARD_TARGET_PORT为空或者$FORWARD_TARGET_PORT为0则退出
 if [ -z "${FORWARD_TARGET_PORT}" ] || [ "${FORWARD_TARGET_PORT}" -eq 0 ]; then
-  echo "FORWARD_TARGET_PORT is empty,set to outter_port" >>/var/log/natmap/natmap.log
+  natmap_log "FORWARD_TARGET_PORT is empty,set to outter_port"
   mapping_lan_port=$outter_port
 else
   mapping_lan_port=${FORWARD_TARGET_PORT}
@@ -157,11 +159,9 @@ while (true); do
           del_payload="$(create_payload "del" "$id")"
           del_response="$(call_action "$cookie" "$del_payload")"
           if [ "$(echo "$del_response" | jq -r '.ErrMsg')" = "Success" ]; then
-            echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE Port mapping deleted successfully" >>/var/log/natmap/natmap.log
-            # echo "delete successfully"
+            natmap_log "$FORWARD_MODE Port mapping deleted successfully"
           else
-            echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE Failed to delete the port mapping" >>/var/log/natmap/natmap.log
-            # echo "delete failed"
+            natmap_log "$FORWARD_MODE Failed to delete the port mapping"
           fi
         done
       fi
@@ -177,7 +177,7 @@ while (true); do
       if [ ${#mapping_record_ids[@]} -eq 0 ]; then
 
         # 旧端口映射记录已经全部删除，开始创建新纪录
-        echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE all Port mapping deleted successfully" >>/var/log/natmap/natmap.log
+        natmap_log "$FORWARD_MODE all Port mapping deleted successfully"
         #
         # 添加端口映射
         # echo "adding mapping record..."
@@ -188,17 +188,14 @@ while (true); do
         #
         # Check if the modification was successful
         if [ "$(echo "$add_response" | jq -r '.ErrMsg')" = "Success" ]; then
-          echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE Port mapping add successfully" >>/var/log/natmap/natmap.log
-          echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE 修改成功" >>/var/log/natmap/natmap.log
-          echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE 修改成功"
-          # echo "add successfully"
+          natmap_log "$FORWARD_MODE Port mapping add successfully"
+          natmap_log "$FORWARD_MODE 修改成功"
           break
         else
-          echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE Failed to add" >>/var/log/natmap/natmap.log
-          # echo "add failed"
+          natmap_log "$FORWARD_MODE Failed to add"
         fi
       else
-        echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE Failed to delete all of old record" >>/var/log/natmap/natmap.log
+        natmap_log "$FORWARD_MODE Failed to delete all of old record"
       fi
     fi
   fi
@@ -206,11 +203,10 @@ while (true); do
   # 检测剩余重试次数
   let retry_count++
   if [ $retry_count -lt $max_retries ] || [ $max_retries -eq 0 ]; then
-    echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE 修改失败,休眠$sleep_time秒" >>/var/log/natmap/natmap.log
+    natmap_log "$FORWARD_MODE 修改失败,休眠$sleep_time秒"
     sleep $sleep_time
   else
-    echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE 达到最大重试次数，无法修改,请检测是否设置正确" >>/var/log/natmap/natmap.log
-    echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $FORWARD_MODE 达到最大重试次数，无法修改,请检测是否设置正确"
+    natmap_log "$FORWARD_MODE 达到最大重试次数，无法修改,请检测是否设置正确"
     break
   fi
 

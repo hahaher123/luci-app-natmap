@@ -1,5 +1,6 @@
 #!/bin/bash
 # NATMap
+. /usr/share/natmap/common.sh
 outter_ip=$1
 outter_port=$2
 ip4p=$3
@@ -50,10 +51,6 @@ sleep_time=1
 if [ "${FORWARD_ADVANCED_ENABLE}" == 1 ]; then
 	max_retries=$FORWARD_ADVANCED_MAX_RETRIES
 	sleep_time=$FORWARD_ADVANCED_SLEEP_TIME
-else
-	# 默认重试次数为1，休眠时间为1s
-	max_retries=1
-	sleep_time=1
 fi
 
 forward_script=""
@@ -70,7 +67,6 @@ case $FORWARD_MODE in
 esac
 
 if [ -n "${forward_script}" ]; then
-    echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME execute forward script" >>/var/log/natmap/natmap.log
-    echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME execute forward script"
+    natmap_log "execute forward script"
     bash "$forward_script" "$outter_ip" "$outter_port" "$ip4p" "$inner_port" "$protocol" "$max_retries" "$sleep_time"
 fi

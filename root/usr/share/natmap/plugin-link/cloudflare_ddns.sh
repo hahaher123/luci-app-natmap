@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # NATMap
+. /usr/share/natmap/common.sh
 outter_ip=$1
 outter_port=$2
 ip4p=$3
@@ -15,9 +16,9 @@ dns_type=$LINK_CLOUDFLARE_DDNS_TYPE
 dns_record_id=""
 
 # 只写日志文件。本脚本里 get_dns_record_id / update_dns_record 都用 stdout 返回结果，
-# 日志不能走 stdout，否则会污染返回值。
+# 日志不能走 stdout，否则会污染返回值 —— 故走 common.sh 的 file-only 版。
 function log_file() {
-  echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE $*" >>/var/log/natmap/natmap.log
+  natmap_log_file "$LINK_MODE $*"
 }
 
 # 失败原因描述。优先报 curl 退出码 —— 传输层失败时响应体是空的，
@@ -181,8 +182,7 @@ while (true); do
 
     # 判断api是否调用成功
     if [ "$result" == "true" ]; then
-      log_file "修改成功"
-      echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE 修改成功"
+      natmap_log "$LINK_MODE 修改成功"
       break
     else
       log_file "修改失败,休眠$sleep_time秒"
@@ -201,8 +201,7 @@ while (true); do
 
     # 判断api是否调用成功
     if [ "$result" == "true" ]; then
-      log_file "修改成功"
-      echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE 修改成功"
+      natmap_log "$LINK_MODE 修改成功"
       break
     else
       log_file "修改失败,休眠$sleep_time秒"
@@ -235,8 +234,7 @@ while (true); do
 
       # 判断api是否调用成功
       if [ "$result" == "true" ]; then
-        log_file "修改成功"
-        echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE 修改成功"
+        natmap_log "$LINK_MODE 修改成功"
         break
       else
         log_file "修改失败,休眠$sleep_time秒"
@@ -253,8 +251,7 @@ while (true); do
   if [ $retry_count -lt $max_retries ] || [ $max_retries -eq 0 ]; then
     sleep $sleep_time
   else
-    echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE 达到最大重试次数，无法修改" >>/var/log/natmap/natmap.log
-    echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE 达到最大重试次数，无法修改"
+    natmap_log "$LINK_MODE 达到最大重试次数，无法修改"
     break
   fi
 done

@@ -4,6 +4,7 @@
 # bash 依赖由 natmap/luci-app-natmap 的 Makefile DEPENDS 保证。
 
 . /usr/share/libubox/jshn.sh
+. /usr/share/natmap/common.sh
 
 # 确保运行/日志目录存在（flock 超时分支和 json_dump 都依赖目录，
 # 独立运行或 /var 被清理后目录可能不存在）
@@ -64,7 +65,6 @@ if [ "$locked" = 1 ]; then
 
 	# 设置日志参数
 	log_size_limit=1024000
-	log_file="/var/log/natmap/natmap.log"
 
 	# natmap logs setting
 	# 日志大小限制超过1M则删除最早的日志，若日志不存在则创建日志文件
@@ -82,10 +82,8 @@ if [ "$locked" = 1 ]; then
 		touch /var/log/natmap/natmap.log
 	fi
 
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - 开始更新" >>/var/log/natmap/natmap.log
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - 开始更新"
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : natmap update json: $(cat /var/run/natmap/$PPID.json)" >>/var/log/natmap/natmap.log
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : natmap update json: $(cat /var/run/natmap/$PPID.json)"
+	natmap_log "开始更新"
+	natmap_log "natmap update json: $(cat /var/run/natmap/$PPID.json)"
 
 	# forward setting
 	#
@@ -113,7 +111,7 @@ if [ "$locked" = 1 ]; then
 	# 占着的每一秒都在让别的实例等锁，而它们等不到就会整段跳过（丢的是新端口）。
 	exec 9>&-
 else
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME:-natmap} - 上一次更新未结束(锁等待超时), 已跳过状态与端口转发更新 (联动与通知仍会执行)" >>/var/log/natmap/natmap.log
+	natmap_log "上一次更新未结束(锁等待超时), 已跳过状态与端口转发更新 (联动与通知仍会执行)"
 fi
 
 # ===========================================================================
@@ -142,8 +140,7 @@ flock -x 8 2>/dev/null
 		# 注意：不能用 bash 的 `export -n`（busybox ash 不支持，会在 OpenWrt 上报错）
 		source "${CUSTOM_SCRIPT_PATH}" "$@"
 	else
-		echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - 自定义脚本不存在或不可读, 已跳过: ${CUSTOM_SCRIPT_PATH}" >>/var/log/natmap/natmap.log
-		echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - 自定义脚本不存在或不可读, 已跳过: ${CUSTOM_SCRIPT_PATH}"
+		natmap_log "自定义脚本不存在或不可读, 已跳过: ${CUSTOM_SCRIPT_PATH}"
 	fi
 }
 

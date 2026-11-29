@@ -37,12 +37,13 @@ ip4p=$3
 inner_port=$4
 protocol=$5
 
-LOG_FILE="/var/log/natmap/natmap.log"
+. /usr/share/natmap/common.sh
 
+# 统一日志工具见 common.sh：这里走 stderr 版 —— 本脚本部分函数会捕获
+# stdout 做解析，日志绝不能混进 stdout。保留 _log 别名与 firewall-forward
+# 前缀，调用点与 harness 断言都不用动。
 _log() {
-	[ -d "/var/log/natmap" ] || mkdir -p "/var/log/natmap"
-	echo "$(TZ='CST-8' date '+%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME:-natmap} : firewall-forward : $*" >>"$LOG_FILE"
-	echo "$(TZ='CST-8' date '+%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME:-natmap} : firewall-forward : $*" >&2
+	natmap_log_err "firewall-forward: $*"
 }
 
 # ================================================================

@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # NATMap
+. /usr/share/natmap/common.sh
 outter_ip=$1
 outter_port=$2
 
@@ -21,8 +22,7 @@ curl_body=""
 # 统一日志：同时写 /var/log/natmap/natmap.log 与 stdout（stdout 进系统日志，
 # 便于路由器重启早期、tmpfs 日志目录还没建好时也能看到）
 function log() {
-  echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE $*" >>/var/log/natmap/natmap.log
-  echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME - $LINK_MODE $*"
+  natmap_log "$LINK_MODE $*"
 }
 
 # 失败原因描述。优先报 curl 退出码 —— 传输层失败时响应体是空的，

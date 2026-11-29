@@ -1,5 +1,6 @@
 #!/bin/bash
 # NATMap
+. /usr/share/natmap/common.sh
 outter_ip=$1
 outter_port=$2
 ip4p=$3
@@ -43,13 +44,7 @@ case $NOTIFY_MODE in
 	;;
 esac
 
-# # 如果$NOTIFY_MODE非空则执行对应的脚本
-# if [ -n "${NOTIFY_MODE}" ]; then
-# 	notify_script="/usr/share/natmap/plugin-notify/$NOTIFY_MODE.sh"
-# fi
-
 if [ -n "${notify_script}" ]; then
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME execute notify script (最多尝试 ${max_retries} 次, 间隔 ${sleep_time} 秒)" >>/var/log/natmap/natmap.log
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME execute notify script"
+	natmap_log "execute notify script (最多尝试 ${max_retries} 次, 间隔 ${sleep_time} 秒)"
 	bash "$notify_script" "$msg" "$max_retries" "$sleep_time"
 fi

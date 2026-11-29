@@ -1,5 +1,7 @@
 #!/bin/bash
 
+. /usr/share/natmap/common.sh
+
 title="natmap - ${GENERAL_NAT_NAME} 更新"
 desp="$1"
 
@@ -22,8 +24,7 @@ case "$sleep_time" in
 esac
 
 log() {
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME} - ${NOTIFY_MODE} $*" >>/var/log/natmap/natmap.log
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME} - ${NOTIFY_MODE} $*"
+	natmap_log "$NOTIFY_MODE $*"
 }
 
 attempt=0

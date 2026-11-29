@@ -1,5 +1,7 @@
 #!/bin/bash
 
+. /usr/share/natmap/common.sh
+
 text="$1"
 title="natmap - ${GENERAL_NAT_NAME} 更新"
 token="${NOTIFY_PUSHPLUS_TOKEN}"
@@ -15,8 +17,7 @@ case "$sleep_time" in
 esac
 
 log() {
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME} - ${NOTIFY_MODE} $*" >>/var/log/natmap/natmap.log
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME} - ${NOTIFY_MODE} $*"
+	natmap_log "$NOTIFY_MODE $*"
 }
 
 # 用 jq 构建请求体，避免消息中含引号/换行时破坏 JSON

@@ -1,7 +1,6 @@
 #!/bin/bash
 # ============================================================
-# NATMap qBittorrent 端口同步（v4）
-# 兼容 qBittorrent 4.x / 5.0 / 5.1 / 5.2.x（含 Enhanced Edition）
+# NATMap qBittorrent 端口同步（v4）# 兼容 qBittorrent 4.x / 5.0 / 5.1 / 5.2.x（含 Enhanced Edition）
 #
 # 认证方式二选一，由 LINK_QB_AUTH_MODE 决定：
 #
@@ -26,6 +25,7 @@
 #  2) CSRF / Host header 校验：cookie 模式下请求携带与 Host 同源的 Referer/Origin。
 #  3) 密码用 --data-urlencode 编码，避免 & ^ 等特殊字符截断。
 # ============================================================
+. /usr/share/natmap/common.sh
 outter_ip=${1:-}
 outter_port=${2:-}
 ip4p=${3:-}
@@ -34,8 +34,6 @@ protocol=${5:-tcp}
 max_retries=${6:-1}
 sleep_time=${7:-3}
 retry_count=0
-LOG=/var/log/natmap/natmap.log
-[ -d /var/log/natmap ] || mkdir -p /var/log/natmap
 # cookie jar 必须带实例名：联动不再占用全局锁（见 update.sh），两个都用
 # qBittorrent 联动的实例会并发跑，共用一个固定路径的 jar 会互相把对方的
 # 会话 cookie 冲掉（表现为随机的"登录失败/403"）。
@@ -43,7 +41,7 @@ COOKIE_JAR="/tmp/natmap_qb.$(echo "${GENERAL_NAT_NAME:-qbittorrent}" | sed 's/[^
 LINK_QB_AUTH_MODE=${LINK_QB_AUTH_MODE:-password}
 API_KEY=${LINK_QB_API_KEY:-}
 log() {
-    echo "$(TZ='CST-8' date '+%Y-%m-%d %H:%M:%S') : ${GENERAL_NAT_NAME:-qbittorrent} : $*" | tee -a "$LOG"
+    natmap_log "$*"
 }
 if [ -z "$outter_port" ] || [ -z "$LINK_QB_WEB_URL" ]; then
     log "缺少必要参数。用法: qbittorrent.sh <outter_ip> <outter_port> [ip4p] [inner_port] [protocol] [max_retries] [sleep_time]"

@@ -1,5 +1,6 @@
 #!/bin/bash
 # NATMap
+. /usr/share/natmap/common.sh
 outter_ip=$1
 outter_port=$2
 ip4p=$3
@@ -46,12 +47,7 @@ case "${LINK_MODE}" in
 	;;
 esac
 
-# if [ -n "${LINK_MODE}" ]; then
-#     link_script="/usr/share/natmap/plugin-link/${LINK_MODE}.sh"
-# fi
-
 if [ -n "${link_script}" ]; then
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME execute link script (最多尝试 $max_retries 次, 间隔 $sleep_time 秒)" >>/var/log/natmap/natmap.log
-	echo "$(TZ='CST-8' date +'%Y-%m-%d %H:%M:%S') : $GENERAL_NAT_NAME execute link script (最多尝试 $max_retries 次, 间隔 $sleep_time 秒)"
+	natmap_log "execute link script (最多尝试 $max_retries 次, 间隔 $sleep_time 秒)"
 	bash "${link_script}" "$outter_ip" "$outter_port" "$ip4p" "$inner_port" "$protocol" "$max_retries" "$sleep_time"
 fi
