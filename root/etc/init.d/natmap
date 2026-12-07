@@ -56,6 +56,7 @@ validate_section_natmap() {
 		'forward_advanced_sleep_time:uinteger:3' \
 		'notify_enable:bool:0' \
 		'notify_mode:string' \
+		'notify_dedup_window:uinteger:120' \
 		'notify_telegram_bot_chat_id:string' \
 		'notify_telegram_bot_token:string' \
 		'notify_telegram_bot_proxy:string' \

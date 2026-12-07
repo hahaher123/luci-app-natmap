@@ -495,6 +495,19 @@ return view.extend({
     o.value("serverchan", _("ServerChan"));
     o.value("gotify", _("Gotify"));
 
+    // 重复通知抑制窗口：拨号重连时 natmap 会对同一映射多次回调，
+    // 相同内容在窗口内只发一次。0 表示不去重（每次回调都发）。
+    o = s.taboption(
+      "notify",
+      form.Value,
+      "notify_dedup_window",
+      _("Duplicate notice window (seconds, 0=off)")
+    );
+    o.default = 120;
+    o.datatype = "uinteger";
+    o.modalonly = true;
+    o.depends("notify_enable", "1");
+
     // notify_telegram_bot
     o = s.taboption(
       "notify",

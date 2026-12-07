@@ -78,7 +78,7 @@ apk add --allow-untrusted --force-overwrite --upgrade ./luci-app-natmap-*.apk   
 
 ## 📦 功能总览（继承自原版）
 
-打洞成功后自动联动的第三方服务：qBittorrent / Transmission / Emby / Cloudflare（Origin Rules、Redirect Rules、DDNS）；消息通知：Telegram Bot / PushPlus / Server酱 / Gotify；端口转发：natmap / 防火墙 DNAT / iKuai 端口映射；自定义脚本。
+打洞成功后自动联动的第三方服务：qBittorrent / Transmission / Emby / Cloudflare（Origin Rules、Redirect Rules、DDNS）；消息通知：Telegram Bot / PushPlus / Server酱 / Gotify；端口转发：natmap / 防火墙 DNAT / iKuai 端口映射；自定义脚本。拨号重连时若同一映射被重复回调，窗口内相同内容的通知只发一次（默认 120 秒，可设 0 关闭）。
 
 ## ⚙️ 配置
 
